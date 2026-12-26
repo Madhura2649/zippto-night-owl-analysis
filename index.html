@@ -1,103 +1,165 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zippto Night Owl Analysis</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-body{font-family:Arial,sans-serif;background:#f6f7fb;margin:0;padding:24px;color:#172033}
-h1{margin:0 0 4px}.sub{color:#667085;margin-bottom:18px}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:#070b1d;color:#f4f6ff}
+.hero{padding:56px 6vw 34px;background:radial-gradient(circle at 85% 10%,#7c3aed55,transparent 32%),radial-gradient(circle at 10% 0%,#f59e0b33,transparent 28%),linear-gradient(135deg,#070b1d,#111936)}
+.badge{display:inline-block;padding:7px 12px;border:1px solid #ffffff33;border-radius:999px;color:#fbbf24;font-size:13px;letter-spacing:.12em}
+h1{font-size:clamp(38px,6vw,72px);line-height:.98;margin:18px 0 14px;max-width:900px}
+h1 span{color:#fbbf24}
+.hero p{font-size:18px;color:#c7cdea;max-width:760px;line-height:1.6}
+.verdict{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px}
+.verdict div{background:#ffffff12;border:1px solid #ffffff22;border-radius:16px;padding:16px 18px;min-width:210px}
+.verdict b{font-size:24px;display:block}
+.verdict small{color:#aeb8d8}
+main{padding:26px 6vw 50px}
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
-select{padding:9px;border:1px solid #d0d5dd;border-radius:8px;background:white}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:14px}
-.card,.panel{background:white;border-radius:14px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-.label{color:#667085;font-size:13px}.value{font-size:28px;font-weight:700;margin-top:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+select{background:#111936;color:white;border:1px solid #ffffff2b;padding:11px 14px;border-radius:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px}
+.card,.panel,.insight{background:linear-gradient(160deg,#141d42,#0d1430);border:1px solid #ffffff1c;border-radius:20px;padding:20px;box-shadow:0 16px 40px #0006}
+.label{color:#9aa7cc;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.value{font-size:30px;font-weight:800;margin-top:8px}
+.negative{color:#fb7185}.positive{color:#34d399}.gold{color:#fbbf24}
+.section{font-size:28px;margin:38px 0 6px}
+.sub{color:#9aa7cc;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:14px}
 canvas{max-height:320px}
+.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.insight h3{margin-top:0;color:#fbbf24}
+.insight p{color:#c7cdea;line-height:1.6}
+.rec{margin-top:14px;padding:28px;border-radius:24px;background:linear-gradient(135deg,#f59e0b,#ec4899);color:white}
+.rec h2{margin:0 0 10px;font-size:32px}
+.rec p{font-size:17px;line-height:1.65;max-width:900px}
+footer{color:#7f8bb3;padding:0 6vw 34px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<h1>Zippto Night Owl Analysis</h1>
-<div class="sub">Night delivery performance, margin and free-delivery experiment</div>
 
+<header class="hero">
+<div class="badge">🌙 ZIPTO NIGHT OWL ANALYSIS</div>
+<h1>Night orders came.<br><span>Profit did not.</span></h1>
+<p>Zippto launched 24x7 delivery across four cities. This dashboard tests whether late-night demand can become a profitable business, or whether every night order quietly loses money.</p>
+<div class="verdict">
+<div><b class="negative">-₹24.36</b><small>Night margin per order</small></div>
+<div><b class="positive">+₹94.88</b><small>Day margin per order</small></div>
+<div><b class="gold">+14.85%</b><small>Free-delivery experiment lift</small></div>
+<div><b>Week 8: 0%</b><small>Lift remaining after novelty faded</small></div>
+</div>
+</header>
+
+<main>
 <div class="filters">
 <select id="city"><option value="">All cities</option></select>
 <select id="band"><option value="">All hour bands</option></select>
 <select id="exp"><option value="">All experiment groups</option></select>
 </div>
 
-<div class="kpis">
+<section class="kpis">
 <div class="card"><div class="label">Orders</div><div class="value" id="orders">-</div></div>
 <div class="card"><div class="label">GMV</div><div class="value" id="gmv">-</div></div>
 <div class="card"><div class="label">Net GMV</div><div class="value" id="net">-</div></div>
 <div class="card"><div class="label">Contribution margin</div><div class="value" id="margin">-</div></div>
-<div class="card"><div class="label">Margin per order</div><div class="value" id="mpo">-</div></div>
-<div class="card"><div class="label">On-time %</div><div class="value" id="ontime">-</div></div>
-</div>
+<div class="card"><div class="label">Margin / order</div><div class="value" id="mpo">-</div></div>
+<div class="card"><div class="label">On-time delivery</div><div class="value" id="ontime">-</div></div>
+</section>
 
-<div class="grid">
+<h2 class="section">The story in charts</h2>
+<p class="sub">Use the filters above to explore each city, hour band and experiment group.</p>
+
+<section class="grid">
 <div class="panel"><h3>Daily orders</h3><canvas id="daily"></canvas></div>
 <div class="panel"><h3>Contribution margin by city</h3><canvas id="cityChart"></canvas></div>
-<div class="panel"><h3>Orders by hour band</h3><canvas id="bandChart"></canvas></div>
-<div class="panel"><h3>Orders by experiment group</h3><canvas id="expChart"></canvas></div>
-<div class="panel"><h3>Orders by type</h3><canvas id="typeChart"></canvas></div>
+<div class="panel"><h3>When do people order?</h3><canvas id="bandChart"></canvas></div>
+<div class="panel"><h3>Free delivery vs control</h3><canvas id="expChart"></canvas></div>
+<div class="panel"><h3>Order mix</h3><canvas id="typeChart"></canvas></div>
 <div class="panel"><h3>Margin per order by city</h3><canvas id="mpoChart"></canvas></div>
-</div>
+</section>
+
+<h2 class="section">What the data is really saying</h2>
+<p class="sub">Three findings matter more than the headline order growth.</p>
+
+<section class="insights">
+<div class="insight"><h3>1. Demand is real</h3><p>Night orders reached 29,343, which is 16.9% of all orders since launch. Customers clearly want late-night delivery.</p></div>
+<div class="insight"><h3>2. Economics are not</h3><p>Every night order loses ₹24.36 after rider, packaging and night-store costs. Hyderabad loses the most at ₹54.67 per order.</p></div>
+<div class="insight"><h3>3. Free delivery was a sugar rush</h3><p>Orders rose 14.85%, but by week 8 the free-delivery group matched control exactly. The offer bought temporary orders, not a habit.</p></div>
+</section>
+
+<section class="rec">
+<h2>My recommendation</h2>
+<p>Do not scale free night delivery. First fix night unit economics in Hyderabad and Gurugram, then push Bengaluru and Mumbai to break-even, where losses are already smallest. Growth is only good news when each new order moves the business forward.</p>
+</section>
+</main>
+
+<footer>Built from Zippto order, customer, store, cost and experiment data. Analysis notebook and aggregated dashboard data are available in the GitHub repository.</footer>
 
 <script>
-let rows=[], charts={};
+let rows=[],charts={};
+const colors=['#fbbf24','#8b5cf6','#34d399','#fb7185','#38bdf8','#f97316'];
 const fmt=n=>new Intl.NumberFormat('en-IN',{maximumFractionDigits:0}).format(n);
-const money=n=>'₹'+fmt(n);
+const money=n=>(n<0?'-₹':'₹')+fmt(Math.abs(n));
+Chart.defaults.color='#c7cdea';
+Chart.defaults.borderColor='#ffffff1c';
 
 fetch('dashboard_data.csv').then(r=>r.text()).then(text=>{
-  const lines=text.trim().split('\n');
-  const head=lines[0].split(',');
-  rows=lines.slice(1).map(line=>{
-    const v=line.split(','); let o={};
-    head.forEach((h,i)=>o[h]=v[i]);
-    ['orders','gmv','net_gmv','contribution_margin','on_time_orders','customers'].forEach(k=>o[k]=+o[k]||0);
-    return o;
-  });
-  fill('city','city_clean'); fill('band','hour_band'); fill('exp','experiment_group');
-  document.querySelectorAll('select').forEach(s=>s.onchange=render);
-  render();
+ const lines=text.trim().split('\n'),head=lines[0].split(',');
+ rows=lines.slice(1).map(line=>{
+  const v=line.split(',');let o={};
+  head.forEach((h,i)=>o[h]=v[i]);
+  ['orders','gmv','net_gmv','contribution_margin','on_time_orders'].forEach(k=>o[k]=+o[k]||0);
+  return o;
+ });
+ fill('city','city_clean');fill('band','hour_band');fill('exp','experiment_group');
+ document.querySelectorAll('select').forEach(s=>s.onchange=render);
+ render();
 });
 
 function fill(id,key){
-  [...new Set(rows.map(r=>r[key]))].sort().forEach(v=>{
-    let o=document.createElement('option');o.value=v;o.textContent=v;
-    document.getElementById(id).appendChild(o);
-  });
+ [...new Set(rows.map(r=>r[key]))].sort().forEach(v=>{
+  let o=document.createElement('option');o.value=v;o.textContent=v;
+  document.getElementById(id).appendChild(o);
+ });
 }
 function group(data,key,metric){
-  let m={}; data.forEach(r=>m[r[key]]=(m[r[key]]||0)+r[metric]); return m;
+ let m={};data.forEach(r=>m[r[key]]=(m[r[key]]||0)+r[metric]);
+ return Object.fromEntries(Object.entries(m).sort());
 }
 function chart(id,type,obj,label){
-  if(charts[id])charts[id].destroy();
-  charts[id]=new Chart(document.getElementById(id),{type:type,
-    data:{labels:Object.keys(obj),datasets:[{label:label,data:Object.values(obj),backgroundColor:'#6c4cf1',borderColor:'#6c4cf1',fill:false,tension:.3}]},
-    options:{responsive:true,plugins:{legend:{display:false}}}});
+ if(charts[id])charts[id].destroy();
+ charts[id]=new Chart(document.getElementById(id),{
+  type:type,
+  data:{labels:Object.keys(obj),datasets:[{label:label,data:Object.values(obj),
+   backgroundColor:colors,borderColor:'#fbbf24',borderWidth:2,tension:.35,fill:type=='line'?false:true}]},
+  options:{responsive:true,plugins:{legend:{display:type=='doughnut'}},
+   scales:type=='doughnut'?{}:{y:{beginAtZero:true}}}
+ });
 }
 function render(){
-  let c=city.value,b=band.value,e=exp.value;
-  let d=rows.filter(r=>(!c||r.city_clean==c)&&(!b||r.hour_band==b)&&(!e||r.experiment_group==e));
-  let sum=k=>d.reduce((a,r)=>a+r[k],0);
-  orders.textContent=fmt(sum('orders'));
-  gmv.textContent=money(sum('gmv'));
-  net.textContent=money(sum('net_gmv'));
-  margin.textContent=money(sum('contribution_margin'));
-  mpo.textContent=money(sum('orders')?sum('contribution_margin')/sum('orders'):0);
-  ontime.textContent=(sum('orders')?100*sum('on_time_orders')/sum('orders'):0).toFixed(1)+'%';
+ let d=rows.filter(r=>(!city.value||r.city_clean==city.value)&&(!band.value||r.hour_band==band.value)&&(!exp.value||r.experiment_group==exp.value));
+ let sum=k=>d.reduce((a,r)=>a+r[k],0);
+ orders.textContent=fmt(sum('orders'));
+ gmv.textContent=money(sum('gmv'));
+ net.textContent=money(sum('net_gmv'));
+ margin.textContent=money(sum('contribution_margin'));
+ let per=sum('orders')?sum('contribution_margin')/sum('orders'):0;
+ mpo.textContent=money(per);
+ mpo.className='value '+(per<0?'negative':'positive');
+ ontime.textContent=(sum('orders')?100*sum('on_time_orders')/sum('orders'):0).toFixed(1)+'%';
 
-  chart('daily','line',group(d,'date','orders'),'Orders');
-  chart('cityChart','bar',group(d,'city_clean','contribution_margin'),'Margin');
-  chart('bandChart','bar',group(d,'hour_band','orders'),'Orders');
-  chart('expChart','bar',group(d,'experiment_group','orders'),'Orders');
-  chart('typeChart','doughnut',group(d,'order_type','orders'),'Orders');
+ chart('daily','line',group(d,'date','orders'),'Orders');
+ chart('cityChart','bar',group(d,'city_clean','contribution_margin'),'Margin');
+ chart('bandChart','bar',group(d,'hour_band','orders'),'Orders');
+ chart('expChart','bar',group(d,'experiment_group','orders'),'Orders');
+ chart('typeChart','doughnut',group(d,'order_type','orders'),'Orders');
 
-  let mo=group(d,'city_clean','orders'), mm=group(d,'city_clean','contribution_margin'), mp={};
-  Object.keys(mo).forEach(k=>mp[k]=mm[k]/mo[k]);
-  chart('mpoChart','bar',mp,'Margin per order');
+ let mo=group(d,'city_clean','orders'),mm=group(d,'city_clean','contribution_margin'),mp={};
+ Object.keys(mo).forEach(k=>mp[k]=mm[k]/mo[k]);
+ chart('mpoChart','bar',mp,'Margin per order');
 }
 </script>
 </body>
