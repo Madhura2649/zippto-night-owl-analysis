@@ -1,24 +1,24 @@
-# Zippto Night Owl: Are Late-Night Orders Making or Losing Money?
+# Zippto Night Owl Analysis
 
-Data analysis of Zippto's midnight-to-4 AM delivery launch across Bengaluru, Mumbai, Gurugram and Hyderabad.
+Analysis of Zippto's 24x7 night delivery launch (00:00-04:00 IST) across Bengaluru, Mumbai, Hyderabad and Gurugram.
 
-## Key Findings
-- Cleaned delivered orders: 316,981
-- Night orders since launch: 16.89% of orders
-- Night AOV: Rs 475.08 vs Day AOV: Rs 575.30
-- Night contribution margin: -Rs 24.36 per order
-- Day contribution margin: +Rs 94.88 per order
-- Most negative night margin city: Hyderabad (-Rs 54.67 per order)
-- Night repeat rate: 85.72%
-- Free-delivery experiment lift: +14.85% night orders per user
+**Live dashboard:** https://madhura2649.github.io/zippto-night-owl-analysis/
 
-## Conclusion
-Night delivery builds a strong customer habit, but it currently loses money in every city. Bengaluru is close to break-even, while Hyderabad and Gurugram need store consolidation, minimum order value, or a night delivery fee.
+## Key findings
+
+- Night orders since launch: 29,343 out of 1,73,726 total orders (16.9%).
+- Night contribution margin is **-₹24.36 per order**, compared with **+₹94.88 per order** during the day.
+- Hyderabad is the weakest night market at **-₹54.67 per order**, followed by Gurugram at -₹53.49. Bengaluru is closest to break-even at -₹4.69.
+- The free-delivery experiment lifted night orders per user by **14.85%** (0.7467 vs 0.6501, p < 0.001).
+- The lift faded over time: by week 8, free-delivery and control users ordered at the same rate (0.084 vs 0.084 orders per user), suggesting a novelty effect rather than a lasting habit.
+- Free delivery also reduced margin before store cost from ₹59.13 to ₹34.43 per night order.
+
+## Recommendation
+
+Do not scale free night delivery. Focus first on fixing night unit economics in Hyderabad and Gurugram, and push Bengaluru and Mumbai towards break-even, where losses are smallest.
 
 ## Files
-- `analysis.ipynb` - Data cleaning, 12 questions, unit economics and experiment analysis
-- `12_questions.sql` - SQL queries for the 12 business questions
-- Report and dashboard links will be added here
 
-## Tools Used
-Python, Pandas, SQL, Google Colab, Looker Studio
+- `analysis.ipynb` - full analysis notebook
+- `dashboard_data.csv` - aggregated data behind the dashboard
+- `index.html` - live dashboard
