@@ -78,7 +78,7 @@ footer{color:#7f8bb3;padding:0 6vw 34px}
 <div class="panel"><h3>When do people order?</h3><canvas id="bandChart"></canvas></div>
 <div class="panel"><h3>Free delivery vs control</h3><canvas id="expChart"></canvas></div>
 <div class="panel"><h3>Order mix</h3><canvas id="typeChart"></canvas></div>
-<div class="panel"><h3>Margin per order by city</h3><canvas id="mpoChart"></canvas></div>
+<div class="panel"><h3>Night margin per order by city</h3><canvas id="mpoChart"></canvas></div>
 </section>
 
 <h2 class="section">What the data is really saying</h2>
@@ -133,8 +133,8 @@ function chart(id,type,obj,label){
  if(charts[id])charts[id].destroy();
  charts[id]=new Chart(document.getElementById(id),{
   type:type,
-  data:{labels:Object.keys(obj),datasets:[{label:label,data:Object.values(obj),
-   backgroundColor:colors,borderColor:'#fbbf24',borderWidth:2,tension:.35,fill:type=='line'?false:true}]},
+  data:{labels:Object.keys(obj),[STRIPPED]
+   backgroundColor:colors,borderColor:'#fbbf24',borderWidth:2,tension:.35,fill:false}]},
   options:{responsive:true,plugins:{legend:{display:type=='doughnut'}},
    scales:type=='doughnut'?{}:{y:{beginAtZero:true}}}
  });
@@ -157,9 +157,10 @@ function render(){
  chart('expChart','bar',group(d,'experiment_group','orders'),'Orders');
  chart('typeChart','doughnut',group(d,'order_type','orders'),'Orders');
 
- let mo=group(d,'city_clean','orders'),mm=group(d,'city_clean','contribution_margin'),mp={};
+ let night=d.filter(r=>r.hour_band=='00-04 Night');
+ let mo=group(night,'city_clean','orders'),mm=group(night,'city_clean','contribution_margin'),mp={};
  Object.keys(mo).forEach(k=>mp[k]=mm[k]/mo[k]);
- chart('mpoChart','bar',mp,'Margin per order');
+ chart('mpoChart','bar',mp,'Night margin per order');
 }
 </script>
 </body>
