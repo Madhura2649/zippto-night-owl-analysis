@@ -13,8 +13,8 @@ body{margin:0;font-family:Inter,Arial,sans-serif;background:#070b1d;color:#f4f6f
 h1{font-size:clamp(38px,6vw,72px);line-height:.98;margin:18px 0 14px;max-width:900px}
 h1 span{color:#fbbf24}
 .hero p{font-size:18px;color:#c7cdea;max-width:760px;line-height:1.6}
-.verdict{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px}
-.verdict div{background:#ffffff12;border:1px solid #ffffff22;border-radius:16px;padding:16px 18px;min-width:210px}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:26px;max-width:1050px}
+.verdict div{background:#ffffff12;border:1px solid #ffffff22;border-radius:16px;padding:16px 18px}
 .verdict b{font-size:24px;display:block}
 .verdict small{color:#aeb8d8}
 main{padding:26px 6vw 50px}
@@ -74,9 +74,9 @@ footer{color:#7f8bb3;padding:0 6vw 34px}
 
 <section class="grid">
 <div class="panel"><h3>Daily orders</h3><canvas id="daily"></canvas></div>
-<div class="panel"><h3>Contribution margin by city</h3><canvas id="cityChart"></canvas></div>
+<div class="panel"><h3>Total contribution margin by city (day + night)</h3><canvas id="cityChart"></canvas></div>
 <div class="panel"><h3>When do people order?</h3><canvas id="bandChart"></canvas></div>
-<div class="panel"><h3>Free delivery vs control</h3><canvas id="expChart"></canvas></div>
+<div class="panel"><h3>Orders by experiment group (full period)</h3><canvas id="expChart"></canvas></div>
 <div class="panel"><h3>Order mix</h3><canvas id="typeChart"></canvas></div>
 <div class="panel"><h3>Night margin per order by city</h3><canvas id="mpoChart"></canvas></div>
 </section>
@@ -102,7 +102,7 @@ footer{color:#7f8bb3;padding:0 6vw 34px}
 let rows=[],charts={};
 const colors=['#fbbf24','#8b5cf6','#34d399','#fb7185','#38bdf8','#f97316'];
 const fmt=n=>new Intl.NumberFormat('en-IN',{maximumFractionDigits:0}).format(n);
-const money=n=>(n<0?'-₹':'₹')+fmt(Math.abs(n));
+const money=n=>{let a=Math.abs(n),s=n<0?'-₹':'₹';if(a>=10000000)return s+(a/10000000).toFixed(2)+' Cr';if(a>=100000)return s+(a/100000).toFixed(2)+' L';return s+fmt(a)};
 Chart.defaults.color='#c7cdea';
 Chart.defaults.borderColor='#ffffff1c';
 
@@ -134,9 +134,9 @@ function chart(id,type,obj,label){
  charts[id]=new Chart(document.getElementById(id),{
   type:type,
   data:{labels:Object.keys(obj),[STRIPPED]
-   backgroundColor:colors,borderColor:'#fbbf24',borderWidth:2,tension:.35,fill:false}]},
+   backgroundColor:colors,borderColor:'#fbbf24',pointBackgroundColor:'#fbbf24',pointRadius:2,borderWidth:2,tension:.35,fill:false}]},
   options:{responsive:true,plugins:{legend:{display:type=='doughnut'}},
-   scales:type=='doughnut'?{}:{y:{beginAtZero:true}}}
+   scales:type=='doughnut'?{}:{x:{ticks:{maxTicksLimit:8}},y:{beginAtZero:true}}}}
  });
 }
 function render(){
@@ -157,7 +157,7 @@ function render(){
  chart('expChart','bar',group(d,'experiment_group','orders'),'Orders');
  chart('typeChart','doughnut',group(d,'order_type','orders'),'Orders');
 
- let night=d.filter(r=>r.hour_band=='00-04 Night');
+ let night=d.filter(r=>r.hour_band.includes('Night'));
  let mo=group(night,'city_clean','orders'),mm=group(night,'city_clean','contribution_margin'),mp={};
  Object.keys(mo).forEach(k=>mp[k]=mm[k]/mo[k]);
  chart('mpoChart','bar',mp,'Night margin per order');
